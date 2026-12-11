@@ -1,0 +1,90 @@
+lmdeploy 0.18.0 (installed wheel) — vulnerable code, with line numbers
+======================================================================
+
+--- serve/openai/endpoints/management.py:74-125 ---
+    @router.get('/update_weights_from_ipc', response_model=UpdateWeightsFromIPCStatus)
+    async def get_update_weights_from_ipc_status():
+        """Check whether checkpoint-engine can safely start an IPC update."""
+        async_engine = server_context.async_engine
+        backend = getattr(async_engine, 'backend', None)
+        backend_config = getattr(async_engine, 'backend_config', None)
+        device_type = getattr(backend_config, 'device_type', None)
+    @router.post('/update_weights_from_ipc',
+                 dependencies=[Depends(validate_json_request)])
+    async def update_weights_from_ipc(request: UpdateWeightsFromIPCRequest,
+                                      raw_request: Request = None):
+        """Receive weights from checkpoint-engine through CUDA IPC."""
+        err = _check_pytorch_backend_for_disagg_weight_update()
+        if err is not None:
+            return err
+
+--- serve/openai/protocol.py:545-547 ---
+class UpdateWeightsFromIPCRequest(BaseModel):
+    """Receive checkpoint-engine CUDA IPC handles keyed by device UUID."""
+    zmq_handles: dict[str, str]
+
+--- pytorch/engine/model_agent/agent.py:1679-1719 ---
+Full callback sequence. Note the order: the caller-controlled ZMQ handle is
+used at line 1693; the reject_reason check lives inside _load_weights
+(lines 1700-1701), which the worker calls only AFTER recv_pyobj() returns.
+So deserialization happens before the lifecycle rejection can fire.
+
+    1679  def update_weights_from_ipc(self,
+    1680                              request: UpdateWeightsFromIPCRequest,
+    1681                              reject_reason: str | None = None):
+    1682      """Receive weight buckets through checkpoint-engine CUDA IPC."""
+    ...
+    1693                      zmq_handle = request.zmq_handles[device_uuid]
+    ...
+    1699              def _load_weights(weights: list[tuple[str, torch.Tensor]]):
+    1700                  if reject_reason is not None:
+    1701                      raise RuntimeError(reject_reason)
+    1702                  self._load_updated_weight_bucket(weights, 'update_weights_from_ipc')
+    1703
+    1704              def _post_hook():
+    1705                  self._finalize_updated_weights()
+    1706
+    1707              worker.update_weights_from_ipc(
+    1708                  self._checkpoint_engine_zmq_ctx,
+    1709                  zmq_handle,
+    1710                  device_id=device_id,
+    1711                  run=_load_weights,
+    1712                  post_hook=_post_hook,
+    1713              )
+
+--- serve/openai/api_server.py:414-415 (auth only with keys) ---
+    if api_keys is not None and (tokens := [key for key in api_keys if key]):
+        app.add_middleware(AuthenticationMiddleware, tokens=tokens)
+
+--- serve/utils/server_utils.py:103-109 (skipped paths) ---
+        self.skip_prefixes = [
+            '/health',  # Health check endpoints
+            '/docs',  # Swagger UI documentation
+            '/redoc',  # ReDoc documentation
+            '/nodes',  # Endpoints about node operation between proxy and api_server
+        ]
+
+--- checkpoint_engine/worker.py 0.4.2:50-70 (third-party sink) ---
+The deserialization happens before the isinstance check and before run()
+(the reject_reason gate) is ever invoked.
+
+    50  def update_weights_from_ipc(
+    51      zmq_ctx: zmq.Context,
+    52      zmq_handle: str,
+    53      device_id: int,
+    54      *,
+    55      run: Callable[[list[tuple[str, torch.Tensor]]], None],
+    56      post_hook: Callable[[], None] | None = None,
+    57  ):
+    58      socket = zmq_ctx.socket(zmq.REP)
+    59      socket.connect(zmq_handle)
+    60      buffer: torch.Tensor | None = None
+    61      device_manager = DeviceManager()
+    62      try:
+    63          ipc_handle: tuple[Callable, tuple] = socket.recv_pyobj()
+    64          assert isinstance(ipc_handle, tuple)
+    65          buffer = _rebuild_ipc(ipc_handle, device_id)
+    66          assert buffer.dtype == torch.uint8
+    67          socket.send(b"")
+    ...
+    81          payload: list[FlattenedTensorMetadata] | Exception | None = socket.recv_pyobj()

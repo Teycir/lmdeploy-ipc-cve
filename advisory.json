@@ -1,0 +1,58 @@
+{
+  "schema": "cve-repo-advisory/1",
+  "repo": "Teycir/lmdeploy-ipc-cve",
+  "as_of": "2026-12-11",
+  "source_of_truth": "This repository's own files. No CVE ID and no vendor confirmation exist as of this date. Null means not recorded here; never infer or invent values.",
+  "title": "lmdeploy: unauthenticated RCE through POST /update_weights_from_ipc (LMD-IPC-01)",
+  "product": {
+    "name": "InternLM LMDeploy 0.18.0 (PyTorch backend)",
+    "upstream": "https://github.com/InternLM/lmdeploy"
+  },
+  "summary": "POST /update_weights_from_ipc takes a ZMQ address from the JSON body, connects to it, and calls recv_pyobj() (pickle) on the first message. A default api_server (no --api-keys) lets any network client point a GPU worker at its own socket and get code execution.",
+  "affected": "lmdeploy 0.18.0 (route added by PR #4913, merged 2026-09-11 as 309d2b5; first release 0.18.0) and main at commit 3ce1cb114fb24ba0c591fc8264f6d3e66c50f3f2 (verified 2026-12-11). Route absent in <=0.17.0. Requires --backend pytorch, CUDA, and the optional checkpoint-engine package; versions 0.4.0-0.4.2 (latest stable) and 0.4.3rc0 all contain the recv_pyobj receiver.",
+  "fix_status": "Unfixed. No patch in main as of 2026-12-11. PR #4964 (open, unmerged) covers POST /update_weights only and states the IPC route does not pickle HTTP bodies; it does pickle the ZMQ stream it connects to.",
+  "cwe": ["CWE-502"],
+  "findings": [
+    {
+      "id": "LMD-IPC-01",
+      "title": "Request-controlled ZMQ peer -> checkpoint-engine recv_pyobj -> RCE",
+      "severity": "Critical",
+      "cvss_version": "3.1",
+      "cvss_score": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cwe": ["CWE-502"],
+      "cve": null,
+      "status": "Confirmed live on 0.18.0, including a two-container remote test; no CVE, no GHSA, no vendor contact yet",
+      "note": "8.8 (PR:L) when the operator sets --api-keys and the attacker holds a key. Feature precondition: pytorch backend, CUDA, checkpoint-engine installed."
+    }
+  ],
+  "cve": {
+    "ids": [],
+    "status": "No CVE ID assigned or published as of 2026-12-11."
+  },
+  "related_cves": [
+    "CVE-2026-119706",
+    "CVE-2025-66455",
+    "CVE-2025-59953",
+    "CVE-2026-76850"
+  ],
+  "disclosure": "No vendor contact as of 2026-12-11. Repository prepared for a private report to the InternLM maintainers.",
+  "status": "Live reproduction passed on lmdeploy 0.18.0, checkpoint-engine 0.4.2, torch 2.9.0+cu126.",
+  "notes": [
+    "Related CVEs are earlier pickle issues in other lmdeploy features; none covers this route. CVE-2026-76850 was fixed in engine_conn.py (commit f05b4ad8), a file this path does not use.",
+    "The 400 reply from the server is expected: the pickle runs before the weight-apply step fails.",
+    "GET reports ready=False because lifecycle_ready is false on a warm server; that flag gates only the weight update, not the socket read.",
+    "Remote evidence: evidence/remote-run.log (target 172.19.0.2, attacker 172.19.0.3)."
+  ],
+  "files": {
+    "readme": "README.md",
+    "reports": ["cve-submission/advisory.md"],
+    "status_records": ["PRIORITY.md"],
+    "poc": ["pocs/"],
+    "evidence": ["evidence/"],
+    "submission": ["cve-submission/"],
+    "disclosure": [],
+    "assigned_cve_records": [],
+    "checksums": ["evidence/SHA256SUMS.txt"]
+  }
+}

@@ -1,0 +1,35 @@
+Dependency check — checkpoint-engine wheels (2026-12-11)
+============================================================
+
+All wheels downloaded from PyPI. sha256 of the .whl file.
+
+0.4.0   e1b6b192fb5e5980a34c60061efb2f5370f5aeda44b0283c562617960cc8ad64
+   worker.py:59  socket.connect(zmq_handle)
+   worker.py:63  ipc_handle = socket.recv_pyobj()
+   worker.py:81  payload = socket.recv_pyobj()
+
+0.4.1   5ba6d0afebf28fafe1841330cac40b5e2af48ae86584e056e5bb5458842c13e9
+   worker.py:59, 63, 81 (same as 0.4.0)
+
+0.4.2   226815a47b3f1a8647d0d633912cfa2e4911f534fc7f87261d0c2a6ddaec4305
+   worker.py:59, 63, 81 (same; this is the version in the live test)
+
+0.4.3rc0 d5691b8ab8978faa1c9b5ff072cfb9c0bc6f5e7b1cdf4d690c06331df2870548
+   worker.py:63  socket.connect(zmq_handle)
+   worker.py:68  ipc_handle = socket.recv_pyobj()
+   worker.py:86  payload = socket.recv_pyobj()
+
+Metadata (same for all four):
+  Requires-Python: >=3.10
+  Requires-Dist: torch>=2.5.0, fastapi, pydantic>=2.0.0, safetensors, pyzmq,
+                 uvicorn, loguru, numpy, httpx
+
+API compatibility with lmdeploy 0.18.0:
+  lmdeploy calls worker.update_weights_from_ipc(ctx, handle, device_id=...,
+  run=..., post_hook=...).
+  The signature is identical in 0.4.2 and 0.4.3rc0 (worker.py:50 and :54).
+  0.4.3rc0 is a pre-release; plain 'pip install checkpoint-engine==0.4.3rc0'
+  is needed. The lmdeploy docs pin 0.4.2, the latest stable.
+
+Only 0.4.2 was used in the live tests. The wider range is verified by
+source and wheel inspection, not by execution.

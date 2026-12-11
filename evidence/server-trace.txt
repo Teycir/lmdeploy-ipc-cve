@@ -1,0 +1,16 @@
+Server log excerpts from the run in evidence/live-run.log (port 23339,
+2026-12-11 23:20:39 CET).
+
+INFO:     127.0.0.1:53332 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53348 - "GET /update_weights_from_ipc HTTP/1.1" 200 OK
+2026-12-11 23:20:39,152 - lmdeploy - ERROR - agent.py:1719 - Failed to update weights from checkpoint-engine IPC: . The model weights may be partially updated; discard this instance and reload it.
+Traceback (most recent call last):
+  File "/tmp/lmdenv/lib/python3.12/site-packages/lmdeploy/pytorch/engine/model_agent/agent.py", line 1707, in update_weights_from_ipc
+    worker.update_weights_from_ipc(
+  File "/tmp/lmdenv/lib/python3.12/site-packages/checkpoint_engine/worker.py", line 64, in update_weights_from_ipc
+    assert isinstance(ipc_handle, tuple)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Request line:
+INFO:     127.0.0.1:53350 - "POST /update_weights_from_ipc HTTP/1.1" 400 Bad Request

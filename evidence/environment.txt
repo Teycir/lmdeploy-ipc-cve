@@ -1,0 +1,19 @@
+uname: Linux 6.14.0-37-generic x86_64
+distro: Ubuntu 24.04.5 LTS
+python: Python 3.12.3
+gpu: NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB, 580.196.07
+
+checkpoint-engine            0.4.2
+fastapi                      0.138.1
+lmdeploy                     0.18.0
+openai                       3.67.0
+pydantic                     2.13.4
+pyzmq                        24.0.1
+torch                        2.9.0+cu126
+transformers                 5.12.1
+triton                       3.5.0
+uvicorn                      0.38.0
+xgrammar                     0.2.9
+
+wheel: lmdeploy-0.18.0-cp312-cp312-manylinux_2_28_x86_64.whl
+wheel sha256: fcef7cf0d210d766e02e2e6df025378d2f8ae36080400b2818eb9a34ef3392dc
