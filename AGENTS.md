@@ -14,7 +14,9 @@ files and are current as of 2026-12-11.
   (verified 2026-12-11). Route absent in <=0.17.0.
 - **Fix status:** no fix; PR #4964 covers only `/update_weights`.
 - **CVE:** none. Do not invent one.
-- **Disclosure:** none yet. Draft for the InternLM maintainers.
+- **Disclosure:** submitted to VulnCheck 2026-12-11 (case
+  `7777bc2c-5ec1-4f0f-a8f2-89a289237b32`); VulnCheck coordinates vendor
+  disclosure. Public: github.com/Teycir/lmdeploy-ipc-cve.
 
 ## Findings
 

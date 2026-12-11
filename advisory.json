@@ -36,7 +36,7 @@
     "CVE-2025-59953",
     "CVE-2026-76850"
   ],
-  "disclosure": "No vendor contact as of 2026-12-11. Repository prepared for a private report to the InternLM maintainers.",
+  "disclosure": "Submitted to VulnCheck 2026-12-11 (case 7777bc2c-5ec1-4f0f-a8f2-89a289237b32) for CVE assignment and coordinated disclosure; VulnCheck will contact the InternLM maintainers. Public report: https://github.com/Teycir/lmdeploy-ipc-cve",
   "status": "Live reproduction passed on lmdeploy 0.18.0, checkpoint-engine 0.4.2, torch 2.9.0+cu126.",
   "notes": [
     "Related CVEs are earlier pickle issues in other lmdeploy features; none covers this route. CVE-2026-76850 was fixed in engine_conn.py (commit f05b4ad8), a file this path does not use.",

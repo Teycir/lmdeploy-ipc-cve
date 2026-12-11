@@ -258,13 +258,14 @@ Manual steps are in `cve-submission/advisory.md`.
 | 2026-12-11 | Finding confirmed live on lmdeploy 0.18.0 + checkpoint-engine 0.4.2, local and two-container remote runs |
 | 2026-12-11 | Evidence pack reviewed and corrected through iterations v2–v5 (stale PIDs removed, clean remote capture, remediation strengthened, `main` pinned to `3ce1cb1`) |
 | 2026-12-11 | Repository published |
+| 2026-12-11 | Submitted to VulnCheck for CVE assignment and coordinated disclosure (case `7777bc2c-5ec1-4f0f-a8f2-89a289237b32`) |
 
 ## Disclosure status
 
-- 2026-12-11: finding confirmed live. No CVE, no GHSA, no vendor contact.
-- This repository is the report draft for the InternLM maintainers.
-- Publication of this repository does not imply vendor acceptance; a fix or
-  agreed disclosure date has not been established.
+- 2026-12-11: finding confirmed live. No CVE, no GHSA.
+- 2026-12-11: submitted to VulnCheck (case `7777bc2c-5ec1-4f0f-a8f2-89a289237b32`);
+  VulnCheck will coordinate vendor disclosure and CVE assignment.
+- This repository is the report of record for the InternLM maintainers.
 
 ## License
 

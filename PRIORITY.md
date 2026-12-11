@@ -7,14 +7,14 @@ the public repository URL when it exists.
 |---|---|
 | Finding | Request-controlled ZMQ peer -> checkpoint-engine recv_pyobj -> RCE |
 | Finding ID | LMD-IPC-01 |
-| Affected | lmdeploy 0.18.0; `main` as of 2026-12-11 |
+| Affected | lmdeploy 0.18.0; `main` at `3ce1cb1` (verified 2026-12-11) |
 | Reporter | Teycir (<https://github.com/Teycir>) |
 | Verified | 2026-12-11, live against lmdeploy 0.18.0 (wheel sha256 `fcef7cf0d210d766e02e2e6df025378d2f8ae36080400b2818eb9a34ef3392dc`) |
-| Public report | not published yet |
-| Vendor notified | not yet (InternLM/lmdeploy) |
-| CVE | none assigned |
+| Public report | <https://github.com/Teycir/lmdeploy-ipc-cve> (published 2026-12-11) |
+| Vendor notified | via VulnCheck submission, 2026-12-11 (InternLM/lmdeploy) |
+| CVE | none assigned yet |
 | GHSA | none |
-| CNA | not contacted |
+| CNA | VulnCheck, case `7777bc2c-5ec1-4f0f-a8f2-89a289237b32` (submitted 2026-12-11; VulnCheck coordinates disclosure) |
 
 ## Basis for priority
 
